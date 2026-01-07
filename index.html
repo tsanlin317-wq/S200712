@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Boutique - Premium v17 (Voucher)</title>
+    <style>
+        :root { --pink-bg: #fdf2f8; --pink-main: #ff85c0; --pink-dark: #d53f8c; --border-color: #fbcfe8; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--pink-bg); padding: 10px; margin: 0; font-weight: 900; }
+        .greeting { background: linear-gradient(135deg, #f687b3, #d53f8c); color: white; padding: 15px; border-radius: 15px; text-align: center; margin-bottom: 10px; }
+        
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .sum-card { padding: 12px 5px; border-radius: 12px; color: white; text-align: center; font-size: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        .card { background: white; padding: 15px; border-radius: 20px; margin-bottom: 15px; border: 2.5px solid var(--border-color); }
+        h2 { color: var(--pink-dark); text-align: center; font-size: 1rem; margin: 0 0 10px 0; }
+        
+        input, select { width: 100%; padding: 12px; margin: 5px 0; border-radius: 12px; border: 2px solid var(--border-color); box-sizing: border-box; font-weight: 900; }
+        
+        .display-img { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; }
+        .btn-sell { background: #3182ce; color: white; border: none; padding: 8px; border-radius: 8px; width: 100%; cursor: pointer; font-weight: 900; }
+        .btn-del { background: #ff4d4f; color: white; border: none; padding: 5px; border-radius: 5px; cursor: pointer; }
+        .btn-voucher { background: #38a169; color: white; border: none; padding: 5px; border-radius: 5px; font-size: 0.6rem; cursor: pointer; margin-top: 5px; }
+        
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 15px; }
+        .btn-view { padding: 12px 5px; border-radius: 12px; border: none; color: white; font-weight: 900; cursor: pointer; font-size: 0.7rem; }
+        
+        .date-header { background: #2d3748; color: #fff; text-align: left; padding: 10px; font-size: 0.7rem; border-radius: 5px; margin-top: 10px; }
+
+        .modal { display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); }
+        .modal-content { background: var(--pink-bg); margin: 5% auto; padding: 15px; width: 95%; max-height: 90vh; overflow-y: auto; border-radius: 20px; position: relative; border: 3px solid var(--pink-main); box-sizing: border-box; }
+        .close-btn { position: sticky; top: 0; float: right; font-size: 28px; font-weight: bold; cursor: pointer; color: var(--pink-dark); z-index: 201; }
+
+        /* Voucher Styling */
+        #voucherArea { 
+            background: white; padding: 25px; border-radius: 0; color: #333; font-family: 'Courier New', monospace; 
+            border: 1px solid #ddd; width: 280px; margin: 0 auto; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .v-title { text-align: center; font-size: 1.2rem; color: var(--pink-dark); border-bottom: 2px dashed #eee; padding-bottom: 10px; }
+        .v-row { display: flex; justify-content: space-between; margin: 10px 0; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div id="loading" class="loader" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.7); z-index:300; justify-content:center; align-items:center;">🪄...</div>
+
+<div class="container">
+    <div class="greeting">🌸 PINK BOUTIQUE - v17 🌸</div>
+
+    <div class="summary-grid">
+        <div class="sum-card" style="background: #3182ce;">📅 ယနေ့ရောင်းရ<br><span id="todayRev">0</span></div>
+        <div class="sum-card" style="background: #38a169;">📅 ယနေ့မြတ်<br><span id="todayProfit">0</span></div>
+        <div class="sum-card" style="background: #5a67d8;">🗓️ ယခုလရောင်းရ<br><span id="monthRev">0</span></div>
+        <div class="sum-card" style="background: #805ad5;">🗓️ ယခုလမြတ်<br><span id="monthProfit">0</span></div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-view" style="background: #6b46c1;" onclick="openModal('logModal')">📜 မှတ်တမ်း</button>
+        <button class="btn-view" style="background: #ed64a6;" onclick="openModal('itemReportModal')">📊 ရောင်းအား</button>
+        <button class="btn-view" style="background: #f6ad55;" onclick="openModal('wishlistModal')">🛍️ ဝယ်ရန်</button>
+    </div>
+
+    <div class="card">
+        <h2>📦 လက်ကျန်စာရင်း</h2>
+        <input type="text" id="invSearch" placeholder="🔍 ရှာရန်..." onkeyup="filterInventory()">
+        <table>
+            <thead><tr><th>စဉ်</th><th>ပုံ/အမည်</th><th>ကျန်</th><th></th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="voucherModal" class="modal">
+    <div class="modal-content" style="text-align:center;">
+        <span class="close-btn" onclick="closeModal('voucherModal')">&times;</span>
+        <div id="voucherArea">
+            <div class="v-title">🌸 PINK BOUTIQUE 🌸</div>
+            <div style="font-size:0.6rem; margin: 5px 0;">Digital Receipt</div>
+            <div class="v-row"><span>Date:</span> <span id="vDate"></span></div>
+            <hr style="border: 0.5px dashed #eee;">
+            <div class="v-row"><b id="vItem"></b> <span id="vQty"></span></div>
+            <div class="v-row"><span>Price:</span> <span id="vPrice"></span></div>
+            <hr style="border: 1px solid #333;">
+            <div class="v-row" style="font-size:1rem; font-weight:bold;"><span>Total:</span> <span id="vTotal"></span></div>
+            <br>
+            <div style="font-size:0.7rem;">ဝယ်ယူအားပေးမှုကို ကျေးဇူးတင်ပါသည် ✨</div>
+        </div>
+        <p style="font-size: 0.7rem; color: #666; margin-top: 15px;">Voucher ကို Screenshot ရိုက်ယူပါ</p>
+    </div>
+</div>
+
+<div id="logModal" class="modal">
+    <div class="modal-content"><span class="close-btn" onclick="closeModal('logModal')">&times;</span><h2>📜 အရောင်းမှတ်တမ်း</h2><div id="salesLogs"></div></div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwfb6PbiKYyXh32i9X8hXN_mKyOyHJtDp8k9xhvOJM0oMBh_itltD6ejo3n9XWQmHG1sw/exec";
+    let allInventory = [];
+
+    function openModal(id) { document.getElementById(id).style.display = 'block'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // Voucher Generator
+    function showVoucher(name, qty, price, date) {
+        document.getElementById('vDate').innerText = new Date(date).toLocaleDateString();
+        document.getElementById('vItem').innerText = name;
+        document.getElementById('vQty').innerText = qty + " ထည်";
+        document.getElementById('vPrice').innerText = parseInt(price).toLocaleString() + " Ks";
+        document.getElementById('vTotal').innerText = (parseInt(price) * parseInt(qty)).toLocaleString() + " Ks";
+        openModal('voucherModal');
+    }
+
+    async function loadData() {
+        const cached = localStorage.getItem('pink_cache');
+        if(cached) renderAll(JSON.parse(cached));
+        try {
+            const res = await fetch(SCRIPT_URL);
+            const data = await res.json();
+            localStorage.setItem('pink_cache', JSON.stringify(data));
+            renderAll(data);
+        } catch(e) { console.log(e); }
+    }
+
+    function renderAll(data) {
+        allInventory = data.inventory;
+        renderInventory(data.inventory);
+        renderLogs(data.logs);
+    }
+
+    function renderInventory(items) {
+        const body = document.getElementById('inventoryBody'); body.innerHTML = "";
+        items.forEach((i, idx) => {
+            body.innerHTML += `<tr>
+                <td>${idx+1}</td>
+                <td style="text-align:left;"><img src="${i.img || ''}" class="display-img"><br>${i.name}</td>
+                <td>${i.qty}<br><input type="number" id="sq-${i.id}" value="1" style="width:35px; margin-top:5px;"></td>
+                <td><button class="btn-sell" onclick="sellItem('${i.id}', ${i.qty}, ${i.buy}, ${i.sell})">ရောင်း</button></td>
+            </tr>`;
+        });
+    }
+
+    function renderLogs(logs) {
+        const logBox = document.getElementById('salesLogs'); logBox.innerHTML = "";
+        const dailyStats = {};
+        const now = new Date();
+        let tProfit = 0, tRev = 0, mProfit = 0, mRev = 0;
+
+        logs.forEach(l => {
+            const lDate = new Date(l.date);
+            const dateKey = lDate.toLocaleDateString();
+            const rev = parseInt(l.sPrice) * parseInt(l.qty);
+            const prof = parseInt(l.profit);
+
+            if(dateKey === now.toLocaleDateString()){ tProfit += prof; tRev += rev; }
+            if(lDate.getMonth() === now.getMonth() && lDate.getFullYear() === now.getFullYear()){ mProfit += prof; mRev += rev; }
+
+            if(!dailyStats[dateKey]) dailyStats[dateKey] = { rev: 0, items: [] };
+            dailyStats[dateKey].items.push(l);
+        });
+
+        Object.keys(dailyStats).reverse().forEach(date => {
+            let html = `<div class="date-header">📅 ${date}</div><table>`;
+            dailyStats[date].items.reverse().forEach(item => {
+                html += `<tr>
+                    <td style="text-align:left;">${item.name} (${item.qty})</td>
+                    <td>${parseInt(item.sPrice).toLocaleString()}</td>
+                    <td>
+                        <button class="btn-voucher" onclick="showVoucher('${item.name}', '${item.qty}', '${item.sPrice}', '${item.date}')">🎫 Voucher</button>
+                        <br><button class="btn-del" style="font-size:0.5rem;" onclick="deleteLog(${item.rowId})">🗑️</button>
+                    </td>
+                </tr>`;
+            });
+            html += `</table>`;
+            logBox.innerHTML += html;
+        });
+
+        document.getElementById('todayProfit').innerText = tProfit.toLocaleString();
+        document.getElementById('todayRev').innerText = tRev.toLocaleString();
+        document.getElementById('monthProfit').innerText = mProfit.toLocaleString();
+        document.getElementById('monthRev').innerText = mRev.toLocaleString();
+    }
+
+    async function sellItem(id, curQty, buy, sell) {
+        const sQty = document.getElementById('sq-'+id).value;
+        if(curQty - sQty < 0) return alert("မလောက်ပါ");
+        document.getElementById('loading').style.display = 'flex';
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "sell", id, newQty: curQty-sQty, sellQty: sQty, profit: (sell-buy)*sQty }) });
+        location.reload();
+    }
+
+    loadData();
+</script>
+</body>
+</html>
